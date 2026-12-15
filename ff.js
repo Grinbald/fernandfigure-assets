@@ -51,7 +51,7 @@ window.ffCheck = () => ({title:document.querySelector('#listing-title-input').va
 window.ffRun = async (I) => {
   window.ffR = {i:I, st:'running'};
   try {
-    const log = await ffFill(I); await ffSleep(1000);
+    const log = await ffFill(I); await ffSleep(1000); await ffWait(()=>!ffCheck().uploading, 30000);
     const c = ffCheck();
     const ok = c.title>20 && c.desc>500 && c.tags==='All 13 used' && c.digital.length>=1 && c.price && !c.uploading;
     ffR.log = log.join(' / '); ffR.c = c;
