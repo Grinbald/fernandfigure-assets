@@ -19,7 +19,7 @@ window.ffFill = async (i) => {
   if(!window.ffData){ const f=(await ffGet('data'))[0]; window.ffData=JSON.parse(await f.text()); }
   const L=ffData[i-1]; log.push(L.n);
   const files=await ffGet(L.n);
-  const photoIn=await ffWait(()=>document.querySelector('input[type=file][accept*="image/jpeg"]'));
+  const photoIn=await ffWait(()=>document.querySelector('input[type=file]'));
   ffInject(photoIn, files.filter(f=>f.type==='image/jpeg'));
   // category
   const c=await ffWait(()=>document.querySelector('#listing-editor_category-search-typeahead'));
@@ -30,7 +30,8 @@ window.ffFill = async (i) => {
   // type digital
   const tb=await ffWait(()=>[...document.querySelectorAll('button')].find(b=>(b.getAttribute('aria-label')||b.innerText).includes('What type of item')|| (b.labels&&b.labels[0]&&b.labels[0].innerText.includes('What type of item'))));
   if(tb){ tb.click(); await ffSleep(400); const d=await ffWait(()=>[...document.querySelectorAll('[role=option],[role=menuitemradio],li')].find(o=>o.innerText.trim()==='Digital'),4000); if(d){d.click(); await ffSleep(800);} }
-  const dig=await ffWait(()=>[...document.querySelectorAll('input[type=file]')].find(x=>!x.accept),8000);
+  await ffWait(()=>document.querySelector('input[type=file][accept*="image/jpeg"]'),20000);
+  const dig=await ffWait(()=>[...document.querySelectorAll('input[type=file]')].find(x=>!x.accept && x.closest('*')&& !x.closest('[id*=media]')),8000);
   if(!dig) return log.concat('NO DIGITAL INPUT');
   log.push('type ok');
   ffSet(document.querySelector('#listing-title-input'), L.t);
