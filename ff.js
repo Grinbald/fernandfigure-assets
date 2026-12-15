@@ -48,3 +48,19 @@ window.ffFill = async (i) => {
 };
 window.ffCheck = () => ({title:document.querySelector('#listing-title-input').value.length, desc:document.querySelector('#listing-description-textarea').value.length, cat:document.querySelector('#listing-editor_category-search-typeahead').value, price:document.querySelector('#listing-price-input').value, tags:(document.body.innerText.match(/All 13 used|\d+ left/)||[''])[0], digital:[...document.body.innerText.matchAll(/(\S+\.(xlsx|pdf|zip))\s+[\d.]+ kb/g)].map(m=>m[1]), uploading:/Uploading|uploading/.test(document.body.innerText)});
 'ok'
+window.ffRun = async (I) => {
+  window.ffR = {i:I, st:'running'};
+  try {
+    const log = await ffFill(I); await ffSleep(1000);
+    const c = ffCheck();
+    const ok = c.title>20 && c.desc>500 && c.tags==='All 13 used' && c.digital.length>=1 && c.price && !c.uploading;
+    ffR.log = log.join(' / '); ffR.c = c;
+    if (!ok) { ffR.st = 'CHECK FAILED'; return; }
+    [...document.querySelectorAll('button')].find(b=>b.innerText.trim()==='Save as draft').click();
+    const s = await ffWait(()=>/successfully/i.test(document.body.innerText), 20000);
+    ffR.st = s ? 'saved' : 'NOT SAVED';
+    try { localStorage.setItem('ffLast', JSON.stringify(ffR)); } catch(e) {}
+    if (s) setTimeout(()=>location.href='https://www.etsy.com/your/shops/me/listing-editor/create', 500);
+  } catch (e) { ffR.st = 'ERROR ' + e.message; }
+};
+window.ffPoll = async (ms=38000) => { await ffWait(()=>ffR.st!=='running', ms); return ffR.st==='saved' ? [ffR.i, 'saved', ffR.log.split(' / ')[1]] : ffR; };
