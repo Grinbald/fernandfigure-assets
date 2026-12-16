@@ -13,7 +13,7 @@ W.ffUpdate=async(D,key)=>{
  const R={key,log:[]};
  const L=ffData.find(x=>x.key===key); if(!L) throw new Error('no data '+key);
  const files=await ffGet(key); const imgs=files.filter(f=>f.type==='image/jpeg'), digi=files.filter(f=>f.type!=='image/jpeg');
- if(!await ffWait(()=>D.querySelector('#listing-title-input')&&D.querySelector('input[name=listing-media-upload]'),30000)) throw new Error('editor not loaded');
+ if(!await ffWait(()=>D.querySelector('#listing-title-input')&&D.querySelector('#field-listingImages input[type=file]'),30000)) throw new Error('editor not loaded');
  await ffSleep(1500);
  // open media dialog by clicking first photo
  const first=[...D.querySelectorAll('div.le-media-grid__item')].find(d=>d.querySelector('img')&&!d.querySelector('video'));
@@ -31,14 +31,14 @@ W.ffUpdate=async(D,key)=>{
   const done=ffBtns(D).find(b=>b.offsetParent&&b.innerText.trim()==='Done'); if(done){done.click(); await ffSleep(600);} }
  R.log.push('del '+ffPhotoCount(D));
  if(ffPhotoCount(D)!==0) throw new Error('photos left '+ffPhotoCount(D));
- ffInject(D.querySelector('input[name=listing-media-upload]'),imgs);
+ ffInject(D.querySelector('input[name=listing-media-upload]')||D.querySelector('#field-listingImages input[type=file]'),imgs);
  await ffWait(()=>ffPhotoCount(D)>=imgs.length,60000);
  await ffWait(()=>!/Uploading/i.test(D.body.innerText),60000); await ffSleep(2000);
  R.photos=ffPhotoCount(D); if(R.photos!==imgs.length) throw new Error('photos '+R.photos+'/'+imgs.length);
  // digital files
  for(let k=0;k<12;k++){ const b=ffBtns(D).find(b=>(b.getAttribute('aria-label')||'')==='Remove'); if(!b) break; b.click(); await ffSleep(500);}
  if(ffBtns(D).find(b=>(b.getAttribute('aria-label')||'')==='Remove')) throw new Error('old files left');
- const dig=[...D.querySelectorAll('input[type=file]')].find(x=>!x.accept); if(!dig) throw new Error('no digital input');
+ const dig=D.querySelector('#field-digitalFiles input[type=file]'); if(!dig) throw new Error('no digital input');
  ffInject(dig,digi);
  const fn=()=>ffBtns(D).filter(b=>(b.getAttribute('aria-label')||'')==='Remove').map(b=>{let p=b;for(let i=0;i<3;i++)p=p.parentElement;return p.innerText.replace(/\s+/g,' ').trim();});
  await ffWait(()=>fn().length===digi.length&&!/Uploading/i.test(D.body.innerText),60000); await ffSleep(1500);
